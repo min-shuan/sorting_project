@@ -25,24 +25,25 @@ def partition(data,low,high,key):
             i+=1
     return lower_than,greater_than
 
-def start_quick_sort(data,key=None):
+def quick_sort(data,key=None):
     low=0
     high=len(data)-1
-    key=lambda x:x
+    if key is None:
+        key=lambda x:x
 
-    quick_sort(data,low,high,key)
+    _quick_sort(data,low,high,key)
 
-def quick_sort(data,low,high,key):
+def _quick_sort(data,low,high,key):
     if low>=high:
         return
     lt,gt=partition(data,low,high,key)
 
-    quick_sort(data,low,lt-1,key)
-    quick_sort(data,gt+1,high,key)
+    _quick_sort(data,low,lt-1,key)
+    _quick_sort(data,gt+1,high,key)
 
     
 if __name__=="__main__":
-    random.seed(65)
+    random.seed(config.RANDOM_SEED)
 
     data = [60, 120, 80, 120, 180, 60, 120, 150, 120, 40, 60, 140, 40, 70, 180, 180, 60, 120, 150, 120]
 
@@ -50,10 +51,10 @@ if __name__=="__main__":
 
     result_standard=sorted(data)
 
-    result=start_quick_sort(data)
+    result=quick_sort(data)
 
     print("sorted:",result_standard)
-    print("quick_sort:",result)
+    print("quick_sort:",data)
 
     assert data == result_standard, "排序結果錯誤"
     assert result is None, "回傳值不符合規格"

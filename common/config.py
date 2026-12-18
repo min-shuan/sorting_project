@@ -8,7 +8,7 @@ ROOT_DIR = Path(__file__).resolve().parents[1]
 # ==========================
 
 DATASET_DIR = ROOT_DIR / "datasets"
-ORIGINAL_DIR = DATASET_DIR / "original"
+ORIGINAL_DIR = DATASET_DIR / "images"
 MANIFEST_PATH = DATASET_DIR / "image_info.csv"
 
 # ==========================
@@ -35,7 +35,8 @@ PADDING_MODE = "reflect"
 PERCENTILE_PAIRS = [
     (1, 99),
     (5, 95),
-    (10, 90)
+    (10, 90),
+    (15, 85)
 ]
 
 # ==========================
