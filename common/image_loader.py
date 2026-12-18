@@ -37,23 +37,17 @@ def get_grayscale(image_path):
     if image_data.size == 0:
         raise ValueError(f"影像檔案為空：{image_path}")
 
-    image=cv2.imdecode(image_data,cv2.IMREAD_GRAYSCALE)
+    image=cv2.imdecode(image_data,cv2.IMREAD_GRAYSCALE)#轉成灰階影像
 
-    if image is None:
-        raise ValueError(f"影像讀取灰階失敗:{image_path}")
-
-    if image.ndim!=2:
-        raise ValueError(f"影像維度錯誤")
-
-    if image.dtype!=np.uint8:
-        raise ValueError("影像資料型態錯誤")
+    if image is None:raise ValueError(f"影像讀取灰階失敗:{image_path}")
+    if image.ndim!=2:raise ValueError(f"影像維度錯誤")
+    if image.dtype!=np.uint8:raise ValueError("影像資料型態錯誤")
     
     if image.shape not in [(321, 481), (481, 321)]:
         raise ValueError(
             f"影像尺寸錯誤：{image_path}，"
             f"實際尺寸為 {image.shape}"
         )
-
     return image
 
 def sample_image_paths(image_paths,num_samples,seed):
@@ -64,25 +58,5 @@ def sample_image_paths(image_paths,num_samples,seed):
         )
 
     rng=random.Random(seed)
-
     sample_paths=rng.sample(image_paths,num_samples)
     return sample_paths
-
-#if __name__=="__main__":
-#    image_paths=get_image_paths(DATASET_DIR)
-#    print(f"影像總數：{len(image_paths)}")
-
-#    sample_paths=sample_image_paths(
-#        image_paths,num_samples=10,seed=config.RANDOM_SEED
-#    )
-
-#    print(f"抽取影像總數：{len(sample_paths)}")
-
-#    for index,path in enumerate(sample_paths,start=1):
-#        image=get_grayscale(path)
-#
-#        print(f"[{index}/{len(sample_paths)}]"
-#              f"{path.name} |"
-#              f"Shape：{image.shape} |"
-#              f"dtype：{image.dtype}")
-   
