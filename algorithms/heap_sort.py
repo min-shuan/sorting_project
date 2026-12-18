@@ -73,33 +73,3 @@ def heap_sort(data, key=None):
 
         # 縮小 Heap 範圍並重新調整
         _heapify(data, end, 0, key)
-
-# if __name__ == "__main__":
-
-#     test_cases = {
-#         "Random": [4, 10, 3, 5, 1],
-#         "Sorted": [1, 2, 3, 4, 5],
-#         "Reverse": [5, 4, 3, 2, 1],
-#         "Duplicates": [3, 1, 3, 2, 1],
-#         "All Equal": [5, 5, 5, 5],
-#         "Negative": [-3, 5, -1, 0, 2],
-#         "Single": [1],
-#         "Empty": []
-#     }
-
-#     for name, data in test_cases.items():
-
-#         original = data.copy()
-#         expected = sorted(data)
-
-#         heap_sort(data)
-
-#         assert data == expected, f"{name} failed"
-
-#         print(f"Test: {name}")
-#         print(f"Before: {original}")
-#         print(f"After:  {data}")
-#         print("Status: PASS")
-#         print("-" * 40)
-
-#     print("All tests passed.")

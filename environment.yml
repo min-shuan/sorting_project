@@ -39,4 +39,5 @@ dependencies:
       - pytest==9.2.0
       - python-dateutil==4.0.0
       - tzdata==2026.6
+      - scikit-image==0.26.0
 prefix: C:\Users\IRIS-YUNTECH\miniconda3\envs\sorting_project
