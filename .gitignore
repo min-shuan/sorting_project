@@ -1,0 +1,2 @@
+# 排除大型像素 CSV，保留其他資料集檔案
+/datasets/image_info.csv
