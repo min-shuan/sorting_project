@@ -12,6 +12,7 @@ from common.image_loader import(
 from applications.quick.degradation import generate_low_contrast
 from applications.quick.visualization import plot_percent_comparison
 from applications.quick.contrast_stretch import (sort_pixels,calculate_percent,contrast_stretch)
+from common.metrics import (calculate_rms_contrast,calculate_psnr,calculate_saturation_ratio)
 
 DATASET_DIR=config.ORIGINAL_DIR
 
@@ -87,6 +88,8 @@ if __name__=="__main__":
     #影像分析
     for index,path in enumerate(sample_paths,start=1):
         image=get_grayscale(path)
+        original_rms=calculate_rms_contrast(image)
+        original_saturation=calculate_saturation_ratio(image)
 
         #影像灰階值分析
         analyze=analyze_pixel(image)
@@ -95,6 +98,10 @@ if __name__=="__main__":
 
         #低對比灰階影像
         low_contrast=generate_low_contrast(image)
+        low_rms=calculate_rms_contrast(low_contrast)
+        low_psnr=calculate_psnr(image,low_contrast)
+        low_saturation=calculate_saturation_ratio(low_contrast)
+
         print(f"\n影像名稱：{path.name}")
         print(f"原始灰階範圍：{image.min()}~{image.max()}")
         print(f"低對比灰階範圍：{low_contrast.min()}~{low_contrast.max()}")
@@ -136,6 +143,10 @@ if __name__=="__main__":
             print("百分位數驗證成功")
 
             enhanced=contrast_stretch(low_contrast,lower_bound,upper_bound)
+            enhanced_rms=calculate_rms_contrast(enhanced)
+            enhanced_psnr=calculate_psnr(image,enhanced)
+            enhanced_saturation=calculate_saturation_ratio(enhanced)
+
             assert enhanced.shape == low_contrast.shape, "對比增強影像尺寸與低對比影像不一致"
             assert enhanced.dtype == np.uint8, "對比增強影像資料型態不為uint8"
 
@@ -211,6 +222,12 @@ if __name__=="__main__":
     print(f"最低重複值比例：{min(duplicate_ratios):.4%}")
     print(f"最高重複值比例：{max(duplicate_ratios):.4%}")
     print(f"重複值比例標準差：{np.std(duplicate_ratios):.4%}")
+
+    print(f"original rms and saturation:{original_rms},{original_saturation}")
+    print(f"low_contrast rms, psnr and saturation:{low_rms},{low_psnr},{low_saturation}")
+    print(f"enhanced rms, psnr and saturation:{enhanced_rms},{enhanced_psnr},{enhanced_saturation}")
+
+
 
     
 
