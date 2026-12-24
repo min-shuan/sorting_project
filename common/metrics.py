@@ -73,6 +73,27 @@ def execution_time(sort_func, data):
 
     return end_time - start_time
 
+def calculate_ssim(original, processed):
+    """計算兩張 8-bit 灰階影像的結構相似度（SSIM）。
+
+    相同位置比較原始影像與處理結果；1 表示完全一致。
+    使用 data_range=255，避免依影像實際亮度範圍改變評估尺度。
+    """
+    # 驗證影像格式、尺寸，避免誤用 RGB 圖或不同大小的陣列
+    if not isinstance(original, np.ndarray) or not isinstance(processed, np.ndarray):
+        raise TypeError("original 和 processed 必須是 NumPy 陣列")
+    if original.ndim != 2 or processed.ndim != 2:
+        raise ValueError("SSIM 僅支援二維灰階影像")
+    if original.shape != processed.shape:
+        raise ValueError("兩張影像的尺寸不一致")
+    if min(original.shape) < 7:
+        raise ValueError("SSIM 預設 7×7 視窗要求影像兩個維度至少為 7")
+    if original.dtype != np.uint8 or processed.dtype != np.uint8:
+        raise ValueError("此專案的 SSIM 請傳入 uint8 灰階影像")
+
+    # 固定 8-bit 灰階的動態範圍，保持不同影像間的比較一致
+    return float(structural_similarity(original, processed, data_range=255))
+
 def calculate_rms_contrast(image):
     """
     計算灰階影像的 RMS Contrast。

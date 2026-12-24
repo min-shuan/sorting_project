@@ -1,5 +1,4 @@
-"""椒鹽雜訊生成模組。
-
+"""
 接收二維灰階影像，依指定比例隨機選取不重複的位置，
 將選中像素分別設定為 0（Pepper）與 255（Salt）。
 """
@@ -8,16 +7,7 @@ import numpy as np
 
 
 def add_salt_pepper_noise(image, noise_ratio=0.05, seed=42):
-    """為 8-bit 二維灰階影像加入椒鹽雜訊。
-
-    參數：
-        image：二維 NumPy 灰階影像（uint8）
-        noise_ratio：選取注入雜訊的像素比例，範圍為 0～1
-        seed：亂數種子，用於重現相同雜訊分布
-
-    回傳：
-        noisy_image：加入椒鹽雜訊後的影像副本
-    """
+    
     # 檢查輸入影像是否符合專案採用的灰階格式
     if not isinstance(image, np.ndarray) or image.ndim != 2:
         raise ValueError("image 必須是二維 NumPy 陣列")
