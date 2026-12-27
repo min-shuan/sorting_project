@@ -20,7 +20,7 @@ DATA_SIZES = (9, 25, 49, 100, 500, 1000, 3000)
 REPEATS = 7
 MIN_VALUE = 0
 MAX_VALUE = 255
-OUTPUT_DIR = Path(f"outputs/benchmark/seed_{SEED}")
+OUTPUT_DIR = Path(f"outputs/benchmark/seed_{SEED}_")
 
 # 三種排序函式以同一個名稱表管理，便於統一測試
 ALGORITHMS = {

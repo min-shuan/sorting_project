@@ -26,7 +26,7 @@ def median_filter(image, kernel_size=3):
     for y in range(height):
         for x in range(width):
             window = padded[y:y + kernel_size, x:x + kernel_size]
-            sorted_pixels = insertion_sort(window.ravel())
+            sorted_pixels = insertion_sort(window.flatten())
             filtered[y, x] = sorted_pixels[len(sorted_pixels) // 2]
 
     return filtered

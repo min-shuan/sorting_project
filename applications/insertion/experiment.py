@@ -1,4 +1,7 @@
+"""一次完成 BSDS500 隨機抽樣、雜訊/視窗矩陣、統計、CSV 與繪圖。"""
+
 import csv
+from datetime import datetime
 import statistics
 import time
 from pathlib import Path
@@ -15,9 +18,9 @@ from applications.insertion.visualization import (
 
 # ===== 可調整的實驗設定 =====
 DATASET_DIR = Path("datasets/images/train")
+OUTPUT_ROOT = Path("outputs/insertion/inplace_multi_seed")
 NUM_SAMPLES = 30
-SAMPLE_SEED = 2026
-OUTPUT_DIR = Path(f"outputs/insertion/multi_seed_experiment/seed_{SAMPLE_SEED}")
+SAMPLE_SEEDS = (42, 123, 2026)
 NOISE_RATIOS = (0.05, 0.10, 0.20, 0.30)
 KERNEL_SIZES = (3, 5, 7)
 EXAMPLE_IMAGES = 3  # 只為抽中影像的前 3 張產生影像對照圖，控制輸出檔案量
@@ -89,18 +92,14 @@ def summarize(result_rows):
     return summaries
 
 
-def main():
-    """執行所有實驗條件，保留可重現的抽樣清單與完整數據。"""
-    # 取得資料集影像並固定亂數種子進行抽樣
-    image_paths = get_image_paths(DATASET_DIR)
-    if len(image_paths) < NUM_SAMPLES:
-        raise ValueError(f"影像只有 {len(image_paths)} 張，少於抽樣數 {NUM_SAMPLES}")
-    selected = sample_image_paths(image_paths, num_samples=NUM_SAMPLES, seed=SAMPLE_SEED)
+def run_seed(image_paths, seed, output_dir):
+    """保留原本抽樣與雜訊規則，每組種子獨立儲存。"""
+    selected = sample_image_paths(image_paths, num_samples=NUM_SAMPLES, seed=seed)
 
     # 紀錄被抽到的原始路徑，避免事後無法重現抽樣結果
     manifest = [{"sample_index": i, "image_id": path.stem, "source_path": str(path)}
                 for i, path in enumerate(selected, start=1)]
-    save_csv(OUTPUT_DIR / "sample_manifest.csv", manifest,
+    save_csv(output_dir / "sample_manifest.csv", manifest,
              ["sample_index", "image_id", "source_path"])
 
     results = []
@@ -111,7 +110,7 @@ def main():
     for image_index, image_path in enumerate(selected, start=1):
         original = get_grayscale(image_path)
         image_id = image_path.stem
-        noise_seed = SAMPLE_SEED + image_index
+        noise_seed = seed + image_index
 
         for noise_ratio in NOISE_RATIOS:
             # 同一張影像、同一雜訊比例下，所有視窗共用完全相同的雜訊影像
@@ -157,7 +156,7 @@ def main():
                     filtered_by_kernel[kernel] = filtered
 
                 finished += 1
-                print(f"[{finished:>3}/{total}] {image_id} | "
+                print(f"[seed={seed}] [{finished:>3}/{total}] {image_id} | "
                       f"noise={noise_ratio:.0%}, kernel={kernel}x{kernel} | "
                       f"PSNR={psnr_filtered:.2f} dB | "
                       f"SSIM={ssim_filtered:.4f} | {elapsed:.3f}s", flush=True)
@@ -166,21 +165,27 @@ def main():
             if image_index <= EXAMPLE_IMAGES:
                 plot_denoising_comparison(
                     original, noisy, filtered_by_kernel, noise_ratio,
-                    OUTPUT_DIR / "figures" / "examples" /
+                    output_dir / "figures" / "examples" /
                     f"{image_id}_noise_{round(noise_ratio * 100):02d}.png",
                 )
 
         # 每張影像結束就暫存結果，途中中斷時仍能保留已完成的資料
-        save_csv(OUTPUT_DIR / "results_partial.csv", results, RESULT_FIELDS)
+        save_csv(output_dir / "results_partial.csv", results, RESULT_FIELDS)
 
     # 所有條件完成後產生逐張結果、彙整統計與三張摘要圖表
-    save_csv(OUTPUT_DIR / "results.csv", results, RESULT_FIELDS)
+    save_csv(output_dir / "results.csv", results, RESULT_FIELDS)
+    save_summary(results, output_dir)
+    return results
+
+
+def save_summary(results, output_dir):
+    """同一套統計與繪圖函式用於各組和合併結果。"""
     summary_rows = summarize(results)
-    save_csv(OUTPUT_DIR / "summary.csv", summary_rows, SUMMARY_FIELDS)
+    save_csv(output_dir / "summary.csv", summary_rows, SUMMARY_FIELDS)
     plot_summary_charts(summary_rows, NOISE_RATIOS, KERNEL_SIZES,
-                        OUTPUT_DIR / "figures" / "summary")
+                        output_dir / "figures" / "summary")
     plot_ssim_chart(summary_rows, NOISE_RATIOS, KERNEL_SIZES,
-                    OUTPUT_DIR / "figures" / "summary")
+                    output_dir / "figures" / "summary")
 
     print("\n===== Experiment Summary =====")
     for row in summary_rows:
@@ -192,7 +197,41 @@ def main():
               f"(gain={row['mean_ssim_gain']:+.4f}) | "
               f"mean time={row['mean_execution_time_s']:.3f}s | "
               f"improved={row['num_improved']}/{row['num_images']}")
-    print(f"\n輸出位置：{OUTPUT_DIR}")
+    print(f"\n輸出位置：{output_dir}")
+
+
+def main():
+    """一次執行三組種子，每次建立新目錄，避免覆蓋歷史結果。"""
+    image_paths = get_image_paths(DATASET_DIR)
+    if len(image_paths) < NUM_SAMPLES:
+        raise ValueError(f"影像只有 {len(image_paths)} 張，少於抽樣數 {NUM_SAMPLES}")
+    run_dir = OUTPUT_ROOT / datetime.now().strftime("run_%Y%m%d_%H%M%S_%f")
+    run_dir.mkdir(parents=True, exist_ok=False)
+    print(f"本次輸出位置：{run_dir.resolve()}", flush=True)
+    combined = []
+    for seed in SAMPLE_SEEDS:
+        rows = run_seed(image_paths, seed, run_dir / f"seed_{seed}")
+        combined.extend({"sample_seed": seed, **row} for row in rows)
+
+    # 不同種子可能抽中相同影像。每次抽樣各保留一筆觀測。
+    folder = run_dir / "combined"
+    save_csv(folder / "results.csv", combined, ["sample_seed", *RESULT_FIELDS])
+    save_summary(combined, folder)
+
+    # 每個視窗的平均耗時涵蓋全部雜訊比例，倍率以 3×3 為基準。
+    runtime = []
+    for k in KERNEL_SIZES:
+        group = [r for r in combined if r["kernel_size"] == k]
+        seconds = mean(group, "execution_time_s")
+        runtime.append({"kernel_size": k, "runs": len(group),
+                        "mean_seconds": seconds})
+    baseline = next(r["mean_seconds"] for r in runtime if r["kernel_size"] == 3)
+    for row in runtime:
+        row["relative_to_3x3"] = row["mean_seconds"] / baseline
+    save_csv(folder / "runtime.csv", runtime,
+             ["kernel_size", "runs", "mean_seconds", "relative_to_3x3"])
+    print(f"完成 {len(combined)} 次濾波，共 {len({r['image_id'] for r in combined})} 張不同影像")
+    print(f"合併結果：{folder.resolve()}")
 
 
 if __name__ == "__main__":

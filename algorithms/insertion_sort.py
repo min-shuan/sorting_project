@@ -4,19 +4,17 @@ from common import metrics
 
 def insertion_sort(data):
 
-    arr = data.copy()
-
-    for i in range(1, len(arr)):
-        tmp = arr[i]
+    for i in range(1, len(data)):
+        tmp = data[i]
         insert_pos = i
         for j in range(i-1, -1, -1):
-            if arr[j] > tmp:
-                arr[j+1] = arr[j]
+            if data[j] > tmp:
+                data[j+1] = data[j]
                 insert_pos -= 1
             else:
                 break
-        arr[insert_pos] = tmp
-    return arr
+        data[insert_pos] = tmp
+    return data
 
 def main():
 
