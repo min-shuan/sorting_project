@@ -1,20 +1,5 @@
 
 def _heapify(data, heap_size, root, key):
-    """
-    維護 Max Heap 的性質。
-
-    Parameters
-    ----------
-    data : list
-        待排序的資料。
-    heap_size : int
-        目前 Heap 的有效大小。
-    root : int
-        目前子樹的根節點索引。
-    key : callable
-        取得元素排序鍵值的函式。
-    """
-
     while True:
         largest = root
         left = 2 * root + 1
@@ -38,24 +23,7 @@ def _heapify(data, heap_size, root, key):
         # 繼續向下調整
         root = largest
 
-
 def heap_sort(data, key=None):
-    """
-    使用 Heap Sort 將資料由小至大進行原地排序。
-
-    Parameters
-    ----------
-    data : list
-        待排序的資料。
-    key : callable, optional
-        自訂排序依據，預設直接比較元素。
-
-    Returns
-    -------
-    None
-        直接修改原始 List，不回傳新 List。
-    """
-
     if key is None:
         key = lambda x: x # 指定回傳值的類型
 
